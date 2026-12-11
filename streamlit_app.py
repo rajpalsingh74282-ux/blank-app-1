@@ -468,14 +468,13 @@ else:
                 "Quiz module ko results database se connect karna baaki hai."
             )
 
-    # ---------- STUDENT DASHBOARD ----------
+   # ---------- STUDENT DASHBOARD ----------
     elif menu == "Dashboard":
 
-        st.title(
-            "Welcome, " + st.session_state.student_name
-        )
+        st.title("🎓 Student Dashboard")
+        st.success("Welcome, " + st.session_state.student_name)
 
-        st.write("Welcome to your Student Dashboard!")
+        st.write("Welcome to Smart Campus AI Assistant!")
 
     elif menu == "My Courses":
 
@@ -485,4 +484,62 @@ else:
     elif menu == "Attendance":
 
         st.title("📅 Attendance")
-        st.write("Attendance yahan dikhegi.")
+        st.info("Attendance feature will be added soon.")
+
+    elif menu == "Study Notes":
+
+        st.title("📖 Study Notes")
+
+        cursor.execute("SELECT title, subject, content FROM notes")
+        notes = cursor.fetchall()
+
+        if notes:
+            for note in notes:
+                with st.expander(note[1] + " - " + note[0]):
+                    st.write(note[2])
+        else:
+            st.info("No notes available yet.")
+
+    elif menu == "My Timetable":
+
+        st.title("📅 My Timetable")
+
+        cursor.execute(
+            "SELECT day, subject, time FROM timetable"
+        )
+        records = cursor.fetchall()
+
+        if records:
+            st.dataframe(
+                [
+                    {"Day": r[0], "Subject": r[1], "Time": r[2]}
+                    for r in records
+                ],
+                use_container_width=True
+            )
+        else:
+            st.info("Timetable is not available yet.")
+
+    elif menu == "Exam Schedule":
+
+        st.title("📝 Exam Schedule")
+
+        cursor.execute(
+            "SELECT subject, exam_date, exam_time FROM exams"
+        )
+        exams = cursor.fetchall()
+
+        if exams:
+            st.dataframe(
+                [
+                    {
+                        "Subject": e[0],
+                        "Date": e[1],
+                        "Time": e[2]
+                    }
+                    for e in exams
+                ],
+                use_container_width=True
+            )
+        else:
+            st.info("No exam schedule available yet.")
