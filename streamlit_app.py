@@ -112,7 +112,7 @@ elif page == "Admin Login":
                     st.rerun()
                 else:
                     st.error("Invalid Admin Email or Password.")
-   else:
+else:
     st.sidebar.title("🎓 Smart Campus")
     st.sidebar.write("Welcome, " + st.session_state.student_name)
     menu = st.sidebar.radio("Navigation", ["Home", "Chatbot", "Notes", "Timetable", "Exam Schedule", "Quiz"])
