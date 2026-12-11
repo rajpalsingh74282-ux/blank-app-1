@@ -192,12 +192,58 @@ else:
 
         st.success("You are successfully logged in!")
 
-    elif menu == "Chatbot":
-        st.title("🤖 College Assistant")
-        question = st.text_input("Ask a college question")
+elif menu == "Chatbot":
+        st.title("🤖 Smart Campus AI Chatbot")
+        st.write("Ask me anything about your campus!")
 
-        if st.button("Ask"):
-            st.info("Chatbot knowledge base will be connected next.")
+        knowledge_base = {
+            "college": "Welcome to Shobhit University!",
+            "library": "Please contact the college library for current timings.",
+            "exam": "Please check the Exam Schedule section for examination details.",
+            "course": "Please contact the university for the latest course information.",
+            "admission": "Please contact the admission department for admission details.",
+            "fees": "Please contact the accounts department for fee details.",
+            "timetable": "You can check your class timetable in the Timetable section.",
+            "notes": "Open Notes Management to find your study materials.",
+            "hello": "Hello! Welcome to Smart Campus AI Assistant.",
+            "hi": "Hi! How can I help you today?"
+        }
+
+        if "chat_history" not in st.session_state:
+            st.session_state.chat_history = []
+
+        for message in st.session_state.chat_history:
+            with st.chat_message(message["role"]):
+                st.write(message["content"])
+
+        question = st.chat_input("Ask your college question...")
+
+        if question:
+            st.session_state.chat_history.append({
+                "role": "user",
+                "content": question
+            })
+
+            answer = (
+                "Sorry, I don't have this information yet. "
+                "Please contact the college administration."
+            )
+
+            for keyword, response in knowledge_base.items():
+                if keyword in question.lower():
+                    answer = response
+                    break
+
+            st.session_state.chat_history.append({
+                "role": "assistant",
+                "content": answer
+            })
+
+            st.rerun()
+
+        if st.button("Clear Chat"):
+            st.session_state.chat_history = []
+            st.rerun()
 
     elif menu == "Notes":
         st.title("📚 Notes Management")
