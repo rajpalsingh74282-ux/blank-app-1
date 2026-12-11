@@ -49,7 +49,11 @@ st.markdown("""<style>.stApp{background-color:#f3f6fc;} h1,h2,h3{color:#183153;}
 if not st.session_state.logged_in:
     st.title("🎓 Smart Campus AI Assistant")
     st.subheader("Your Digital College Companion")
-    page = st.radio("Select Option", ["Login", "Register"], horizontal=True)
+    page = st.radio(
+    "Select Option",
+    ["Login", "Register", "Admin Login"],
+    horizontal=True
+)
     if page == "Register":
         st.header("📝 Student Registration")
         name = st.text_input("Full Name")
