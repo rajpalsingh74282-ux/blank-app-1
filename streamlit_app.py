@@ -164,7 +164,7 @@ else:
         "Welcome, " + st.session_state.student_name
     )
 
-    menu = st.sidebar.radio(
+        menu = st.sidebar.radio(
         "Navigation",
         ["Home", "Chatbot", "Notes",
          "Timetable", "Exam Schedule", "Quiz"]
