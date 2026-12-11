@@ -192,7 +192,7 @@ else:
 
         st.success("You are successfully logged in!")
 
-elif menu == "Chatbot":
+    elif menu == "Chatbot":
         st.title("🤖 Smart Campus AI Chatbot")
         st.write("Ask me anything about your campus!")
 
