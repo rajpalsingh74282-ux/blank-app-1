@@ -77,7 +77,7 @@ if not st.session_state.logged_in:
                 except sqlite3.IntegrityError:
                     st.error("Email already registered.")
     elif page == "Login":
-    st.header("🔐 Student Login")
+        st.header("🔐 Student Login")
         email = st.text_input("Email Address")
         password = st.text_input("Password", type="password")
         if st.button("Login"):
