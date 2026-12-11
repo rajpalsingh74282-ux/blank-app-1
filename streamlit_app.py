@@ -22,7 +22,17 @@ CREATE TABLE IF NOT EXISTS students (
 )
 """)
 conn.commit()
-
+# ---------- NOTES DATABASE ----------
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS notes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    filename TEXT NOT NULL,
+    file_data BLOB NOT NULL
+)
+""")
+conn.commit()
 
 def hash_password(password, salt=None):
     if salt is None:
@@ -189,10 +199,94 @@ else:
         if st.button("Ask"):
             st.info("Chatbot knowledge base will be connected next.")
 
-    elif menu == "Notes":
-        st.title("📚 Study Notes")
-        st.write("Notes module will be developed next.")
+elif menu == "Notes":
+        st.title("📚 Notes Management")
+        st.write("Upload, search and download study materials.")
 
+        tab1, tab2 = st.tabs([
+            "📤 Upload Notes",
+            "🔍 Search Notes"
+        ])
+
+        # Upload notes
+        with tab1:
+            st.subheader("Upload Study Material")
+
+            title = st.text_input("Notes Title")
+            subject = st.selectbox(
+                "Select Subject",
+                [
+                    "Python",
+                    "DBMS",
+                    "Data Structures",
+                    "Artificial Intelligence",
+                    "Discrete Mathematics",
+                    "Computer Organization"
+                ]
+            )
+
+            uploaded_file = st.file_uploader(
+                "Choose PDF, DOCX or TXT",
+                type=["pdf", "docx", "txt"]
+            )
+
+            if st.button("Upload Notes"):
+                if not title.strip():
+                    st.error("Please enter notes title.")
+
+                elif uploaded_file is None:
+                    st.error("Please select a file.")
+
+                else:
+                    cursor.execute("""
+                        INSERT INTO notes
+                        (title, subject, filename, file_data)
+                        VALUES (?, ?, ?, ?)
+                    """, (
+                        title.strip(),
+                        subject,
+                        uploaded_file.name,
+                        uploaded_file.getvalue()
+                    ))
+
+                    conn.commit()
+                    st.success("Notes uploaded successfully!")
+
+        # Search and download notes
+        with tab2:
+            st.subheader("Find Study Notes")
+
+            search = st.text_input(
+                "Search by title or subject"
+            )
+
+            cursor.execute("""
+                SELECT id, title, subject, filename, file_data
+                FROM notes
+                WHERE title LIKE ? OR subject LIKE ?
+                ORDER BY id DESC
+            """, (
+                "%" + search + "%",
+                "%" + search + "%"
+            ))
+
+            all_notes = cursor.fetchall()
+
+            if all_notes:
+                for note in all_notes:
+                    with st.container(border=True):
+                        st.subheader(note[1])
+                        st.write("📖 Subject:", note[2])
+                        st.write("📄 File:", note[3])
+
+                        st.download_button(
+                            label="⬇️ Download Notes",
+                            data=note[4],
+                            file_name=note[3],
+                            key="download_" + str(note[0])
+                        )
+            else:
+                st.info("No notes found. Upload some notes first.")
     elif menu == "Timetable":
         st.title("📅 Class Timetable")
         st.write("Timetable module will be developed next.")
