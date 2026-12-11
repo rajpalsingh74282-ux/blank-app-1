@@ -1,4 +1,7 @@
 import streamlit as st
+import sqlite3
+import hashlib
+import secrets
 
 st.set_page_config(
     page_title="Smart Campus AI",
@@ -6,20 +9,59 @@ st.set_page_config(
     layout="wide"
 )
 
-# Custom design
+# ---------- DATABASE ----------
+conn = sqlite3.connect("campus.db", check_same_thread=False)
+cursor = conn.cursor()
+
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS students (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    password TEXT NOT NULL
+)
+""")
+conn.commit()
+
+
+def hash_password(password, salt=None):
+    if salt is None:
+        salt = secrets.token_hex(16)
+
+    hashed = hashlib.pbkdf2_hmac(
+        "sha256",
+        password.encode(),
+        salt.encode(),
+        100000
+    ).hex()
+
+    return salt + ":" + hashed
+
+
+def verify_password(password, stored):
+    salt, old_hash = stored.split(":")
+    return hash_password(password, salt).split(":")[1] == old_hash
+
+
+# ---------- SESSION ----------
+if "logged_in" not in st.session_state:
+    st.session_state.logged_in = False
+
+if "student_name" not in st.session_state:
+    st.session_state.student_name = ""
+
+
+# ---------- DESIGN ----------
 st.markdown("""
 <style>
-.main {
-    background-color: #f4f7fc;
-}
-[data-testid="stSidebar"] {
-    background-color: #14213d;
+.stApp {
+    background-color: #f3f6fc;
 }
 h1, h2, h3 {
-    color: #14213d;
+    color: #183153;
 }
 .stButton button {
-    background-color: #2563eb;
+    background: #2563eb;
     color: white;
     border-radius: 10px;
     width: 100%;
@@ -27,60 +69,138 @@ h1, h2, h3 {
 </style>
 """, unsafe_allow_html=True)
 
-st.sidebar.title("🎓 Smart Campus")
-st.sidebar.write("Student Portal")
 
-menu = st.sidebar.radio(
-    "Navigation",
-    ["Home", "Chatbot", "Notes",
-     "Timetable", "Exam Schedule", "Quiz", "Admin"]
-)
+# ---------- LOGIN PAGE ----------
+if not st.session_state.logged_in:
 
-if menu == "Home":
     st.title("🎓 Smart Campus AI Assistant")
-    st.subheader("Welcome to Your Digital Campus!")
+    st.subheader("Your Digital College Companion")
 
-    st.write(
-        "One platform for all your college "
-        "information and academic activities."
+    page = st.radio(
+        "Select Option",
+        ["Login", "Register"],
+        horizontal=True
     )
 
-    col1, col2 = st.columns(2)
+    if page == "Register":
+        st.header("📝 Student Registration")
 
-    with col1:
-        st.info("📚 Notes Management")
-        st.info("📅 Class Timetable")
-        st.info("🤖 AI College Chatbot")
+        name = st.text_input("Full Name")
+        email = st.text_input("Email Address")
+        password = st.text_input(
+            "Create Password",
+            type="password"
+        )
+        confirm = st.text_input(
+            "Confirm Password",
+            type="password"
+        )
 
-    with col2:
-        st.info("📝 Online Quiz")
-        st.info("📢 Exam Notifications")
-        st.info("⚙️ Admin Dashboard")
+        if st.button("Create Account"):
+            if not name.strip() or not email.strip() or not password:
+                st.error("Please fill all fields.")
 
-    st.success("Your Smart Campus Portal is ready!")
+            elif "@" not in email or "." not in email:
+                st.error("Enter a valid email.")
 
-elif menu == "Chatbot":
-    st.title("🤖 College Assistant")
-    question = st.text_input("Ask a college question")
-    if question:
-        st.write("Chatbot module will be connected here.")
+            elif len(password) < 6:
+                st.error("Password must be at least 6 characters.")
 
-elif menu == "Notes":
-    st.title("📚 Study Notes")
-    st.write("Subject-wise notes will appear here.")
+            elif password != confirm:
+                st.error("Passwords do not match.")
 
-elif menu == "Timetable":
-    st.title("📅 Class Timetable")
-    st.write("Your class schedule will appear here.")
+            else:
+                try:
+                    cursor.execute(
+                        "INSERT INTO students(name,email,password) VALUES(?,?,?)",
+                        (name.strip(), email.strip().lower(),
+                         hash_password(password))
+                    )
+                    conn.commit()
+                    st.success("Account created! Please login.")
 
-elif menu == "Exam Schedule":
-    st.title("📝 Examination Schedule")
-    st.write("Upcoming examination details will appear here.")
+                except sqlite3.IntegrityError:
+                    st.error("Email already registered.")
 
-elif menu == "Quiz":
-    st.title("🎯 Online Quiz")
-    st.write("Practice your MCQ questions here.")
+    else:
+        st.header("🔐 Student Login")
 
-elif menu == "Admin":
-    st.title("⚙️ Admin Dashboard")
-    st.write("Admin management panel will appear here.")
+        email = st.text_input("Email Address")
+        password = st.text_input(
+            "Password",
+            type="password"
+        )
+
+        if st.button("Login"):
+            cursor.execute(
+                "SELECT name,password FROM students WHERE email=?",
+                (email.strip().lower(),)
+            )
+            student = cursor.fetchone()
+
+            if student and verify_password(password, student[1]):
+                st.session_state.logged_in = True
+                st.session_state.student_name = student[0]
+                st.rerun()
+            else:
+                st.error("Invalid email or password.")
+
+
+# ---------- STUDENT DASHBOARD ----------
+else:
+
+    st.sidebar.title("🎓 Smart Campus")
+    st.sidebar.write(
+        "Welcome, " + st.session_state.student_name
+    )
+
+    menu = st.sidebar.radio(
+        "Navigation",
+        ["Home", "Chatbot", "Notes",
+         "Timetable", "Exam Schedule", "Quiz"]
+    )
+
+    if st.sidebar.button("Logout"):
+        st.session_state.logged_in = False
+        st.session_state.student_name = ""
+        st.rerun()
+
+    if menu == "Home":
+        st.title("Welcome to Smart Campus! 👋")
+        st.subheader("Your Digital Campus Dashboard")
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            st.info("📚 Notes Management")
+            st.info("📅 Class Timetable")
+            st.info("🤖 AI College Chatbot")
+
+        with col2:
+            st.info("📝 Online Quiz")
+            st.info("📢 Exam Notifications")
+
+        st.success("You are successfully logged in!")
+
+    elif menu == "Chatbot":
+        st.title("🤖 College Assistant")
+        question = st.text_input("Ask a college question")
+
+        if st.button("Ask"):
+            st.info("Chatbot knowledge base will be connected next.")
+
+    elif menu == "Notes":
+        st.title("📚 Study Notes")
+        st.write("Notes module will be developed next.")
+
+    elif menu == "Timetable":
+        st.title("📅 Class Timetable")
+        st.write("Timetable module will be developed next.")
+
+    elif menu == "Exam Schedule":
+        st.title("📝 Exam Schedule")
+        st.write("Exam schedule module will be developed next.")
+
+    elif menu == "Quiz":
+        st.title("🎯 Online Quiz")
+        st.write("Quiz module will be developed next.")
