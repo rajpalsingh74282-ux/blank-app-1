@@ -76,8 +76,8 @@ if not st.session_state.logged_in:
                     st.success("Account created! Please login.")
                 except sqlite3.IntegrityError:
                     st.error("Email already registered.")
-    else:
-        st.header("🔐 Student Login")
+    elif page == "Login":
+    st.header("🔐 Student Login")
         email = st.text_input("Email Address")
         password = st.text_input("Password", type="password")
         if st.button("Login"):
@@ -89,7 +89,29 @@ if not st.session_state.logged_in:
                 st.rerun()
             else:
                 st.error("Invalid email or password.")
-else:
+elif page == "Admin Login":
+            st.header("🔐 Admin Login")
+
+            admin_email = st.text_input("Admin Email")
+            admin_password = st.text_input(
+                "Admin Password", type="password"
+            )
+
+            if st.button("Admin Login"):
+                saved_email = st.secrets.get("ADMIN_EMAIL", "")
+                saved_password = st.secrets.get("ADMIN_PASSWORD", "")
+
+                if (admin_email == saved_email
+                    and admin_password == saved_password
+                    and saved_email and saved_password):
+
+                    st.session_state.logged_in = True
+                    st.session_state.student_name = "Admin"
+                    st.session_state.is_admin = True
+                    st.success("Admin Login Successful!")
+                    st.rerun()
+                else:
+                    st.error("Invalid Admin Email or Password.")                                                                                         
     st.sidebar.title("🎓 Smart Campus")
     st.sidebar.write("Welcome, " + st.session_state.student_name)
     menu = st.sidebar.radio("Navigation", ["Home", "Chatbot", "Notes", "Timetable", "Exam Schedule", "Quiz"])
