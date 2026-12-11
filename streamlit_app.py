@@ -224,16 +224,6 @@ else:
     # ---------- STUDENT MENU ----------
     else:
 
-        menu = st.sidebar.radio(
-            "Student Menu",
-            [
-                "Dashboard",
-                "My Courses",
-                "Attendance",
-                "Logout"
-            ]
-        )
-
     # ---------- LOGOUT ----------
     if menu == "Logout":
 
