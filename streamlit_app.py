@@ -195,18 +195,18 @@ else:
     # ---------- ADMIN MENU ----------
     if st.session_state.is_admin:
 
-        menu = st.sidebar.radio(
-            "Admin Menu",
-            [
-                "Admin Dashboard",
-                "Students",
-                "Notes Management",
-                "Timetable Management",
-                "Exam Schedule",
-                "Quiz Results",
-                "Logout"
-            ]
-        )
+   menu = st.sidebar.radio(
+    "Student Menu",
+    [
+        "Dashboard",
+        "My Courses",
+        "Attendance",
+        "Study Notes",
+        "My Timetable",
+        "Exam Schedule",
+        "Logout"
+    ]
+)  
 
     # ---------- STUDENT MENU ----------
     else:
