@@ -199,7 +199,7 @@ else:
         if st.button("Ask"):
             st.info("Chatbot knowledge base will be connected next.")
 
-elif menu == "Notes":
+    elif menu == "Notes":
         st.title("📚 Notes Management")
         st.write("Upload, search and download study materials.")
 
