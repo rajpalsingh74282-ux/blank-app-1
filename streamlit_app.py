@@ -511,13 +511,13 @@ else:
             use_container_width=True
         )
     else:
-        st.info("No attendance records found.")
+    st.info("No attendance records found.")
 
     elif menu == "Study Notes":
 
-        st.title("📖 Study Notes")
-        cursor.execute("SELECT title, subject, content FROM notes")
-        notes = cursor.fetchall()
+    st.title("📖 Study Notes")
+    cursor.execute("SELECT title, subject, content FROM notes")
+    notes = cursor.fetchall()
 
         if notes:
             for note in notes:
