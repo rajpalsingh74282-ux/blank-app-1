@@ -482,13 +482,13 @@ else:
         st.write("Courses yahan dikhenge.")
 
     elif menu == "Attendance":
-    st.title("📅 Student Attendance")
-    st.write("Mark and manage student attendance.")
+        st.title("📅 Student Attendance")
+        st.write("Mark and manage student attendance.")
 
-    st.subheader("📝 Mark Attendance")
-    student_name = st.text_input("Enter Student Name")
-    attendance_date = st.date_input("Select Date")
-    status = st.selectbox("Attendance Status", ["Present", "Absent"])
+        st.subheader("📝 Mark Attendance")
+        student_name = st.text_input("Enter Student Name")
+        attendance_date = st.date_input("Select Date")
+        status = st.selectbox("Attendance Status", ["Present", "Absent"])
 
     if st.button("Save Attendance"):
         if student_name.strip():
