@@ -112,7 +112,7 @@ if not st.session_state.logged_in:
             else:
                 try:
                     cursor.execute(
-                        "INSERT INTO students VALUES (?, ?, ?)",
+                        "INSERT INTO students (name, email, password) VALUES (?, ?, ?)",   
                         (
                             name.strip(),
                             email.strip().lower(),
