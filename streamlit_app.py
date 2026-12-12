@@ -516,7 +516,6 @@ else:
     elif menu == "Study Notes":
 
         st.title("📖 Study Notes")
-
         cursor.execute("SELECT title, subject, content FROM notes")
         notes = cursor.fetchall()
 
