@@ -101,28 +101,22 @@ def create_tables():
 def hash_password(password):
     return hashlib.sha256(password.encode("utf-8")).hexdigest()
 
-
 def seed_data():
-    cursor.execute("""
-        INSERT INTO app_users
-        (full_name, email, password_hash, role)
-        VALUES (?, ?, ?, 'Admin')
-        ON CONFLICT(email) DO UPDATE SET role = 'Admin'
-    """, (
-        "Campus Admin",
-        "admin@campus.com",
-        hash_password("Admin@123")
-    ))
+    cursor.execute("SELECT * FROM app_users WHERE email = ?", ("admin@campus.com",))
+    admin = cursor.fetchone()
     if not admin:
         cursor.execute("""
-            INSERT INTO app_users (full_name, email, password_hash, role)
-            VALUES (?, ?, ?, ?)
+            INSERT INTO app_users
+            (full_name, email, password_hash, role)
+            VALUES (?, ?, ?, 'Admin')
         """, (
             "Campus Admin",
             "admin@campus.com",
-            hash_password("Admin@123"),
-            "Admin"
+            hash_password("Admin@123")
         ))
+        conn.commit()
+
+seed_data()
 
     # Sample quiz questions are inserted only when the table is empty.
     count = cursor.execute(
