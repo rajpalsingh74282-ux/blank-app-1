@@ -482,9 +482,36 @@ else:
         st.write("Courses yahan dikhenge.")
 
     elif menu == "Attendance":
+    st.title("📅 Student Attendance")
+    st.write("Mark and manage student attendance.")
 
-        st.title("📅 Attendance")
-        st.info("Attendance feature will be added soon.")
+    st.subheader("📝 Mark Attendance")
+    student_name = st.text_input("Enter Student Name")
+    attendance_date = st.date_input("Select Date")
+    status = st.selectbox("Attendance Status", ["Present", "Absent"])
+
+    if st.button("Save Attendance"):
+        if student_name.strip():
+            cursor.execute(
+                "INSERT INTO attendance (student_name, attendance_date, status) VALUES (?, ?, ?)",
+                (student_name.strip(), str(attendance_date), status)
+            )
+            conn.commit()
+            st.success("Attendance Saved Successfully! 🎉")
+        else:
+            st.warning("Please enter student name.")
+
+    st.divider()
+    st.subheader("📊 Attendance Records")
+    cursor.execute("SELECT student_name, attendance_date, status FROM attendance ORDER BY id DESC")
+    records = cursor.fetchall()
+    if records:
+        st.dataframe(
+            [{"Student": r[0], "Date": r[1], "Status": r[2]} for r in records],
+            use_container_width=True
+        )
+    else:
+        st.info("No attendance records found.")
 
     elif menu == "Study Notes":
 
