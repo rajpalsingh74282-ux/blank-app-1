@@ -103,12 +103,17 @@ def hash_password(password):
 
 
 def seed_data():
-    # Default admin account. Change its password after first login.
-    admin = cursor.execute(
-        "SELECT id FROM app_users WHERE email = ?",
-        ("admin@campus.com",)
-    ).fetchone()
 
+    cursor.execute("""
+        INSERT INTO app_users
+        (full_name, email, password_hash, role)
+        VALUES (?, ?, ?, 'Admin')
+        ON CONFLICT(email) DO UPDATE SET role = 'Admin'
+    """, (
+        "Campus Admin",
+        "admin@campus.com",
+        hash_password("Admin@123")
+    ))
     if not admin:
         cursor.execute("""
             INSERT INTO app_users (full_name, email, password_hash, role)
