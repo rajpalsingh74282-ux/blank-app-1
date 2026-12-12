@@ -511,7 +511,7 @@ else:
             use_container_width=True
         )
     else:
-    st.info("No attendance records found.")
+        st.info("No attendance records found.")
 
     elif menu == "Study Notes":
 
