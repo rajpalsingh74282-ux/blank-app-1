@@ -103,7 +103,6 @@ def hash_password(password):
 
 
 def seed_data():
-
     cursor.execute("""
         INSERT INTO app_users
         (full_name, email, password_hash, role)
