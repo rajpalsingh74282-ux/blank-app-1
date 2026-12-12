@@ -173,10 +173,8 @@ def seed_data():
 
     conn.commit()
 
-
 create_tables()
 seed_data()
-
 
 # ---------- HELPERS ----------
 def get_user(email):
